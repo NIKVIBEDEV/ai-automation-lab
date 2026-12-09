@@ -1,5 +1,8 @@
 # AI Automation Lab
 
+[![Reference tests](https://github.com/NIKVIBEDEV/ai-automation-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/NIKVIBEDEV/ai-automation-lab/actions/workflows/tests.yml)
+
+
 > Practical experiments in structured AI workflows, input validation and human review.
 
 This repository contains a small AI-assisted, dependency-free Python reference for validating structured support-triage outputs. It is a starter project, not a deployed AI service; no LLM provider is called and no API keys are required.
