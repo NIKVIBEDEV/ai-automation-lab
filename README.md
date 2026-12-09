@@ -25,7 +25,7 @@ python -m unittest -v
 
 ## Engineering principles
 
-Reject malformed model outputs, constrain permitted categories, keep human review explicit and avoid exposing customer data. Provider integration and evaluation datasets are future work.
+Reject malformed model outputs, constrain permitted categories, keep human review explicit and avoid exposing customer data. Provider integration and real model evaluation datasets are future work. A deterministic validation fixture suite is included.
 
 
 [Developer profile](https://github.com/NIKVIBEDEV) · [IncoTeam](https://incoteam.in)
@@ -51,3 +51,18 @@ curl -X POST http://127.0.0.1:8080/v1/triage -H 'Content-Type: application/json'
 Route-level tests cover valid and invalid inputs, oversized payloads and unknown endpoints. This is not a production API: authentication, live model integration, rate limiting, durable storage and deployment are outside scope.
 
 [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
+## API contract, evaluation and container
+
+- [OpenAPI 3.0 contract](openapi.json) — documented local endpoints and schemas.
+- Run `python evaluation.py` for six deterministic validation fixtures. This tests schema enforcement, not model intelligence.
+- Build and start the non-root container:
+
+```sh
+docker build -t ai-lab .
+docker run --rm --name ai-lab --network none ai-lab
+# In another terminal:
+docker exec ai-lab python -c 'import urllib.request; print(urllib.request.urlopen("http://127.0.0.1:8080/health").read().decode())'
+```
+
+The API stays inside the container's loopback interface. The CI workflow builds the image, checks readiness, runs unit tests and validates the OpenAPI JSON syntax. Full OpenAPI semantic validation and production hardening are outside this example's scope.
