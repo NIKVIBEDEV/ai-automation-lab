@@ -15,6 +15,9 @@ class TriageTests(unittest.TestCase):
     def test_extra_field(self):
         with self.assertRaises(ValueError):
             validate_triage(json.dumps({"category":"billing","priority":"low","summary":"x","action":"send"}))
+    def test_duplicate_key(self):
+        with self.assertRaises(ValueError):
+            validate_triage('{"category":"billing","category":"technical","priority":"low","summary":"x"}')
     def test_blank_summary(self):
         with self.assertRaises(ValueError):
             validate_triage('{"category":"general","priority":"low","summary":" "}')
