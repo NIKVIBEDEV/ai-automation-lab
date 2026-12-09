@@ -14,3 +14,23 @@ jobs:
           persist-credentials: false
       - name: Run Python unit tests
         run: python3 -m unittest -v
+      - name: Run deterministic evaluation
+        run: python3 evaluation.py
+      - name: Validate OpenAPI JSON syntax
+        run: python3 -m json.tool openapi.json > /dev/null
+      - name: Build and smoke-test local Docker demo
+        run: |
+          set -eu
+          docker build -t ai-lab:ci .
+          cid=$(docker run -d --network none ai-lab:ci)
+          trap 'docker rm -f "$cid" >/dev/null' EXIT
+          docker exec "$cid" python -c 'import json,time,urllib.request
+          for attempt in range(20):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:8080/health", timeout=1) as response:
+                      assert json.load(response)["status"] == "ok"
+                  break
+              except OSError:
+                  time.sleep(0.5)
+          else:
+              raise SystemExit("Health check failed")'
