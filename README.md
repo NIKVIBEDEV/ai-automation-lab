@@ -28,3 +28,7 @@ Reject malformed model outputs, constrain permitted categories, keep human revie
 
 
 [Developer profile](https://github.com/NIKVIBEDEV) · [IncoTeam](https://incoteam.in)
+
+## Local workflow demonstration
+
+Run `python workflow.py` to exercise the injectable model adapter using a fixed synthetic fixture. Validated suggestions always remain in `awaiting_human_review`. No live LLM calls, credentials or autonomous external actions are implemented.
