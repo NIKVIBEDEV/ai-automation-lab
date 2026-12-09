@@ -19,7 +19,7 @@ jobs:
           python3 -m coverage run --source=. -m unittest -v
           python3 -m coverage report --omit='test_*.py'
           python3 -m coverage xml --omit='test_*.py'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: coverage.xml
