@@ -66,3 +66,14 @@ docker exec ai-lab python -c 'import urllib.request; print(urllib.request.urlope
 ```
 
 The API stays inside the container's loopback interface. The CI workflow builds the image, checks readiness, runs unit tests and validates the OpenAPI JSON syntax. Full OpenAPI semantic validation and production hardening are outside this example's scope.
+
+## Advanced reference modules
+
+- `knowledge.py`: lexical retrieval and grounded-prompt construction over a synthetic corpus. This is a retrieval prototype, not a deployed vector RAG service.
+- `mcp_server.py`: local stdio MCP tools, read-only; install `python -m pip install -r requirements-dev.txt`, then run `python mcp_server.py` with an MCP host.
+- `llm_adapter.py`: optional OpenAI Chat Completions adapter. Set ENABLE_LIVE_LLM=1, OPENAI_API_KEY and OPENAI_MODEL privately in your environment, then run `python llm_adapter.py`. This may incur provider charges; the CI uses a mocked transport only. Never submit customer data or commit keys.
+- `security.py`: optional bearer token using DEMO_API_TOKEN and a bounded process-wide rate limiter (10 POST attempts per minute after auth). This is a loopback demo, not production access control.
+
+Run `python -m pip install -r requirements-dev.txt` before the full test suite, then `python -m unittest -v`. CI generates coverage reports as artifacts.
+
+[OpenAI API reference](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) · [MCP Python SDK v1](https://py.sdk.modelcontextprotocol.io/v1/)

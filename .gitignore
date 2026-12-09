@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+.coverage
+coverage.xml
+htmlcov/

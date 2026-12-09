@@ -3,10 +3,13 @@
 No external model, authentication, persistence or production deployment.
 """
 import json
+import os
+from security import RateLimiter, authorized
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from workflow import suggest_route, demo_model
 
 MAX_BODY = 8192
+LIMITER = RateLimiter()
 
 def route(method, path, body=b""):
     if method == "GET" and path == "/health":
@@ -38,6 +41,13 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(*route("GET", self.path))
 
     def do_POST(self):
+        token = os.environ.get('DEMO_API_TOKEN')
+        if token and not authorized(self.headers.get('Authorization'), token):
+            self.respond(401, {'error': 'unauthorized'})
+            return
+        if not LIMITER.allow():
+            self.respond(429, {'error': 'rate_limited'})
+            return
         if self.headers.get("Transfer-Encoding"):
             self.respond(400, {"error": "unsupported_transfer_encoding"})
             return

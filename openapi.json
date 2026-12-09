@@ -117,6 +117,9 @@
           "400": {
             "description": "Invalid request"
           },
+          "401": {
+            "description": "Invalid bearer token"
+          },
           "408": {
             "description": "Request timeout"
           },
@@ -125,8 +128,26 @@
           },
           "415": {
             "description": "Unsupported media type"
+          },
+          "429": {
+            "description": "Rate limit exceeded"
           }
-        }
+        },
+        "security": [
+          {},
+          {
+            "demoBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "demoBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Required only if DEMO_API_TOKEN is configured."
       }
     }
   }

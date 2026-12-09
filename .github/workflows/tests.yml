@@ -12,8 +12,17 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Run Python unit tests
-        run: python3 -m unittest -v
+      - name: Install development tools
+        run: python3 -m pip install -r requirements-dev.txt
+      - name: Run Python unit tests with coverage
+        run: |
+          python3 -m coverage run --source=. -m unittest -v
+          python3 -m coverage report --omit='test_*.py'
+          python3 -m coverage xml --omit='test_*.py'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
       - name: Run deterministic evaluation
         run: python3 evaluation.py
       - name: Validate OpenAPI JSON syntax
