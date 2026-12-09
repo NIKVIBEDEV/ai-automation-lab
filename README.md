@@ -2,6 +2,7 @@
 
 [![Reference tests](https://github.com/NIKVIBEDEV/ai-automation-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/NIKVIBEDEV/ai-automation-lab/actions/workflows/tests.yml)
 
+[![CodeQL](https://github.com/NIKVIBEDEV/ai-automation-lab/actions/workflows/codeql.yml/badge.svg)](https://github.com/NIKVIBEDEV/ai-automation-lab/actions/workflows/codeql.yml)
 
 > Practical experiments in structured AI workflows, input validation and human review.
 
@@ -32,3 +33,21 @@ Reject malformed model outputs, constrain permitted categories, keep human revie
 ## Local workflow demonstration
 
 Run `python workflow.py` to exercise the injectable model adapter using a fixed synthetic fixture. Validated suggestions always remain in `awaiting_human_review`. No live LLM calls, credentials or autonomous external actions are implemented.
+
+## Local HTTP API
+
+Run `python api.py`. The reference server binds only to `127.0.0.1:8080` and uses synthetic model output.
+
+```bash
+curl http://127.0.0.1:8080/health
+curl -X POST http://127.0.0.1:8080/v1/triage -H 'Content-Type: application/json' -d '{"message":"Example ticket"}'
+```
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /health` | Local readiness and demo mode |
+| `POST /v1/triage` | Validate a synthetic routing suggestion for human review |
+
+Route-level tests cover valid and invalid inputs, oversized payloads and unknown endpoints. This is not a production API: authentication, live model integration, rate limiting, durable storage and deployment are outside scope.
+
+[Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
