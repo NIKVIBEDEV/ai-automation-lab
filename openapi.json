@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AI Automation Lab — synthetic triage API",
+    "version": "0.1.0",
+    "description": "Local demonstration only. No live model calls."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Check local service",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "ok",
+                  "mode": "synthetic"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/triage": {
+      "post": {
+        "summary": "Suggest routing for human review",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "message"
+                ],
+                "properties": {
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validated suggestion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state",
+                    "suggestion"
+                  ],
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "awaiting_human_review"
+                      ]
+                    },
+                    "suggestion": {
+                      "type": "object",
+                      "required": [
+                        "category",
+                        "priority",
+                        "summary",
+                        "requires_human_review"
+                      ],
+                      "properties": {
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "billing",
+                            "technical",
+                            "account",
+                            "general"
+                          ]
+                        },
+                        "priority": {
+                          "type": "string",
+                          "enum": [
+                            "low",
+                            "normal",
+                            "high"
+                          ]
+                        },
+                        "summary": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "requires_human_review": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "408": {
+            "description": "Request timeout"
+          },
+          "413": {
+            "description": "Payload too large"
+          },
+          "415": {
+            "description": "Unsupported media type"
+          }
+        }
+      }
+    }
+  }
+}
